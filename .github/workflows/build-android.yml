@@ -1,0 +1,79 @@
+name: Build Alkamel Network Vault APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    name: Build Debug & Signed Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Ensure Gradle Wrapper exists and is executable
+        run: |
+          if [ ! -f "./gradlew" ] || [ ! -f "./gradle/wrapper/gradle-wrapper.jar" ]; then
+            gradle wrapper --gradle-version 8.9
+          fi
+          chmod +x ./gradlew
+
+      - name: Generate Release Signing Keystore
+        run: |
+          mkdir -p "$RUNNER_TEMP/keystore"
+          if [ -n "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/keystore/alkamel-release.jks"
+          else
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/keystore/alkamel-release.jks" \
+              -alias "${{ secrets.RELEASE_KEY_ALIAS || 'alkamel_vault' }}" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "${{ secrets.RELEASE_KEYSTORE_PASSWORD || 'alkamel2026' }}" \
+              -keypass "${{ secrets.RELEASE_KEY_PASSWORD || 'alkamel2026' }}" \
+              -dname "CN=Alkamel Network Vault, OU=Network Engineering, O=Alkamel, L=Riyadh, S=Riyadh, C=SA"
+          fi
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/keystore/alkamel-release.jks" >> $GITHUB_ENV
+          echo "KEYSTORE_PASSWORD=${{ secrets.RELEASE_KEYSTORE_PASSWORD || 'alkamel2026' }}" >> $GITHUB_ENV
+          echo "KEY_ALIAS=${{ secrets.RELEASE_KEY_ALIAS || 'alkamel_vault' }}" >> $GITHUB_ENV
+          echo "KEY_PASSWORD=${{ secrets.RELEASE_KEY_PASSWORD || 'alkamel2026' }}" >> $GITHUB_ENV
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Build Signed Release APK
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Collect final APKs and remove temporary build artifacts
+        run: |
+          mkdir -p release-apks
+          cp app/build/outputs/apk/debug/*.apk release-apks/AlkamelNetworkVault-debug.apk
+          cp app/build/outputs/apk/release/*.apk release-apks/AlkamelNetworkVault-release.apk
+          rm -rf app/build/intermediates app/build/tmp app/build/kspCaches "$RUNNER_TEMP/keystore"
+          ls -lh release-apks/
+
+      - name: Upload Final APK Artifacts (3-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alkamel-Network-Vault-APKs
+          path: release-apks/*.apk
+          retention-days: 3
+          if-no-files-found: error

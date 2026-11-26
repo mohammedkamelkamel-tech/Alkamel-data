@@ -1,0 +1,6 @@
+{
+  "name": "الكامل-خزنة الشبكة | Alkamel Network Vault",
+  "description": "خزنة محلية لإدارة أجهزة الشبكة وحسابات الدخول (MikroTik، Ubiquiti، Router، FTP، والمواقع) مع مشروع أندرويد متكامل بلغة Kotlin و Jetpack Compose و Room.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
