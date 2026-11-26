@@ -62,8 +62,10 @@ import com.alkamel.networkvault.ui.components.categoryColor
 import com.alkamel.networkvault.ui.components.categoryIcon
 import com.alkamel.networkvault.ui.theme.AccentAmber
 import com.alkamel.networkvault.ui.theme.AccentRose
+import java.util.UUID
 
 private data class CredentialDraft(
+    val tempId: String = UUID.randomUUID().toString(),
     val label: String = "",
     val username: String = "",
     val password: String = ""
@@ -104,7 +106,15 @@ fun AddEditDeviceScreen(
         mutableStateListOf<CredentialDraft>().apply {
             val existingCreds = existingItem?.credentials.orEmpty()
             if (existingCreds.isNotEmpty()) {
-                addAll(existingCreds.map { CredentialDraft(it.label, it.username, it.password) })
+                addAll(
+                    existingCreds.map {
+                        CredentialDraft(
+                            label = it.label,
+                            username = it.username,
+                            password = it.password
+                        )
+                    }
+                )
             } else {
                 add(CredentialDraft(label = "حساب الإدارة الرئيسي"))
             }
@@ -257,7 +267,7 @@ fun AddEditDeviceScreen(
             }
 
             drafts.forEachIndexed { index, draft ->
-                var showPass by remember(index) { mutableStateOf(false) }
+                var showPass by remember(draft.tempId) { mutableStateOf(false) }
 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),

@@ -64,8 +64,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     reader.onload = () => {
       try {
         const imported = parseVaultJsonBackup(String(reader.result ?? ''));
+        const accountsCount = imported.reduce(
+          (sum, d) => sum + d.credentials.length,
+          0
+        );
         onRestoreDevices(imported);
-        onNotify(`تمت استعادة ${imported.length} جهاز من نسخة JSON`);
+        onNotify(
+          `تمت استعادة ${imported.length} جهاز و ${accountsCount} حساب من نسخة JSON بنجاح`
+        );
       } catch {
         onNotify('ملف JSON غير صالح أو تالف');
       }
@@ -254,7 +260,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               تم تضمين خدمة{' '}
-              <span className="ltr-text font-mono">AlkamelAutofillService</span>{' '}
+              <span className="ltr-text font-mono">VaultAutofillService</span>{' '}
               في <span className="ltr-text font-mono">AndroidManifest.xml</span>{' '}
               وملف <span className="ltr-text font-mono">.github/workflows/build-android.yml</span>{' '}
               المضبوط لإنتاج <span className="ltr-text font-mono">AlkamelNetworkVault-debug.apk</span>{' '}

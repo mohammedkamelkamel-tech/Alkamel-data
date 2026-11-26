@@ -327,9 +327,13 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
                     runCatching {
                         val parsed = BackupManager.parseJsonBackup(jsonText)
                         repository.replaceAllFromBackup(parsed)
-                        parsed.size
+                        val devicesCount = parsed.size
+                        val accountsCount = parsed.sumOf { it.second.size }
+                        devicesCount to accountsCount
                     }.fold(
-                        onSuccess = { count -> emitEvent("تمت استعادة $count جهاز من نسخة JSON") },
+                        onSuccess = { (devicesCount, accountsCount) ->
+                            emitEvent("تمت استعادة $devicesCount جهاز و $accountsCount حساب من نسخة JSON بنجاح")
+                        },
                         onFailure = { emitEvent("ملف JSON غير صالح أو تالف") }
                     )
                 },
@@ -355,7 +359,10 @@ class VaultViewModel(application: Application) : AndroidViewModel(application) {
             BackupManager.restoreDatabaseFromUri(app, uri).fold(
                 onSuccess = {
                     dbReloadTrigger.value += 1
-                    emitEvent("تمت استعادة قاعدة البيانات alkamel_vault.db بنجاح")
+                    val restored = repository.getAllDevicesOnce()
+                    val devicesCount = restored.size
+                    val accountsCount = restored.sumOf { it.credentials.size }
+                    emitEvent("تمت استعادة قاعدة البيانات بنجاح ($devicesCount جهاز و $accountsCount حساب)")
                 },
                 onFailure = { err -> emitEvent(err.message ?: "فشل استعادة قاعدة البيانات") }
             )

@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -56,14 +58,16 @@ import com.alkamel.networkvault.util.UrlLauncher
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VaultHomeScreen(
+fun HomeScreen(
     devices: List<DeviceWithCredentials>,
     totalDeviceCount: Int,
     searchQuery: String,
     selectedFilter: VaultFilter,
+    isDarkMode: Boolean,
     isLockEnabled: Boolean,
     onSearchQueryChange: (String) -> Unit,
     onFilterSelected: (VaultFilter) -> Unit,
+    onToggleDarkMode: () -> Unit,
     onDeviceClick: (DeviceWithCredentials) -> Unit,
     onToggleFavorite: (DeviceEntity) -> Unit,
     onAddDeviceClick: () -> Unit,
@@ -107,6 +111,13 @@ fun VaultHomeScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onToggleDarkMode) {
+                        Icon(
+                            imageVector = if (isDarkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = if (isDarkMode) "التبديل للوضع الفاتح" else "التبديل للوضع الداكن",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     IconButton(onClick = onImportCsvClick) {
                         Icon(
                             imageVector = Icons.Rounded.UploadFile,
@@ -152,7 +163,7 @@ fun VaultHomeScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Instant search bar
+            // Instant search bar (device name, IP/URL, username, notes)
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = onSearchQueryChange,
@@ -161,7 +172,7 @@ fun VaultHomeScreen(
                     .padding(horizontal = 16.dp, vertical = 6.dp),
                 placeholder = {
                     Text(
-                        text = "ابحث باسم الجهاز، عنوان IP، اسم المستخدم، أو الملاحظات...",
+                        text = "ابحث باسم الجهاز، عنوان IP أو الرابط، اسم المستخدم، أو الملاحظات...",
                         style = MaterialTheme.typography.bodyMedium
                     )
                 },

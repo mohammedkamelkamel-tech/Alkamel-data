@@ -28,7 +28,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-class AlkamelAutofillService : AutofillService() {
+class VaultAutofillService : AutofillService() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -54,7 +54,12 @@ class AlkamelAutofillService : AutofillService() {
                 val repo = VaultRepository(applicationContext)
                 val queryHost = parsed.webDomain.orEmpty().trim()
                 val matchedDevices = if (queryHost.isNotBlank()) {
-                    repo.findMatchingDevicesForDomain(queryHost)
+                    val exactMatches = repo.findMatchingDevicesForDomain(queryHost)
+                    if (exactMatches.isNotEmpty()) {
+                        exactMatches
+                    } else {
+                        repo.getAllDevicesOnce().filter { it.device.isFavorite }.take(6)
+                    }
                 } else {
                     repo.getAllDevicesOnce().take(12)
                 }
@@ -163,10 +168,14 @@ class AlkamelAutofillService : AutofillService() {
                 }
                 val existing = repo.findMatchingDevicesForDomain(domain).firstOrNull()
                 if (existing != null) {
-                    val alreadyExists = existing.credentials.any {
-                        it.username.equals(username, ignoreCase = true) && it.password == password
+                    val existingCred = existing.credentials.firstOrNull {
+                        username.isNotBlank() && it.username.equals(username, ignoreCase = true)
                     }
-                    if (!alreadyExists) {
+                    if (existingCred != null) {
+                        if (existingCred.password != password && password.isNotBlank()) {
+                            repo.updateCredential(existingCred.copy(password = password))
+                        }
+                    } else {
                         repo.addCredential(
                             CredentialEntity(
                                 deviceId = existing.device.id,

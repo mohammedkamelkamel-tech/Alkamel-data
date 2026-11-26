@@ -7,6 +7,7 @@ import {
   HardDrive,
   Lock,
   Menu,
+  Moon,
   Plus,
   RadioTower,
   Router,
@@ -15,6 +16,7 @@ import {
   Settings,
   Shield,
   Star,
+  Sun,
   Upload,
   Wifi,
   X,
@@ -216,6 +218,23 @@ export default function App() {
       )
     );
     notify('تمت إضافة الحساب بنجاح');
+  };
+
+  const handleUpdateCredential = (deviceId: string, updated: CredentialItem) => {
+    setDevices((prev) =>
+      prev.map((d) =>
+        d.id === deviceId
+          ? {
+              ...d,
+              updatedAt: Date.now(),
+              credentials: d.credentials.map((c) =>
+                c.id === updated.id ? updated : c
+              ),
+            }
+          : d
+      )
+    );
+    notify('تم تحديث بيانات الحساب');
   };
 
   const handleDeleteCredential = (deviceId: string, credId: string) => {
@@ -500,6 +519,18 @@ export default function App() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsDarkMode((d) => !d)}
+              title={isDarkMode ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              {isDarkMode ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
             {isLockEnabled && (
               <button
                 type="button"
@@ -750,6 +781,9 @@ export default function App() {
           onCopy={handleCopy}
           onAddCredential={(cred) =>
             handleAddCredential(activeDetailDevice.id, cred)
+          }
+          onUpdateCredential={(cred) =>
+            handleUpdateCredential(activeDetailDevice.id, cred)
           }
           onDeleteCredential={(credId) =>
             handleDeleteCredential(activeDetailDevice.id, credId)

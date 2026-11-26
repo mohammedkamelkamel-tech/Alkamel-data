@@ -5,10 +5,11 @@
 ## الهوية التقنية
 - **الاسم:** الكامل-خزنة الشبكة
 - **Package Name:** `com.alkamel.networkvault`
+- **المستودع:** `mohammedkamelkamel-tech/Alkamel-data`
 - **قاعدة البيانات المحلية:** Room (`alkamel_vault.db`) بجدولي `devices` و `credentials` مع ربط `ForeignKey` (`CASCADE Delete`).
 - **الأمان:** قفل بالبصمة (`BiometricPrompt`) + رمز PIN احتياطي (4 أرقام مشفرة عبر `EncryptedSharedPreferences` و SHA-256).
 - **الاستيراد والنسخ الاحتياطي:** استيراد ذكي من Google Chrome Passwords (`.csv`) مع تجميع وتصنيف تلقائي ومعاينة قبل الحفظ، وتصدير/استعادة بصيغتي `.json` و `.db` عبر Storage Access Framework.
-- **الملء التلقائي:** `AlkamelAutofillService` مسجل في `AndroidManifest.xml` للعمل مباشرة داخل متصفح Chrome.
+- **الملء التلقائي:** `VaultAutofillService` مسجل في `AndroidManifest.xml` للعمل مباشرة داخل متصفح Chrome.
 
 ## البناء التلقائي لملف APK عبر GitHub Actions
 يحتوي المستودع على ملف `.github/workflows/build-android.yml` مضبوط باستخدام:

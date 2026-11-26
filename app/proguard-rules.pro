@@ -3,7 +3,7 @@
 -keep class com.alkamel.networkvault.data.model.** { *; }
 
 # Keep AutofillService
--keep class com.alkamel.networkvault.autofill.AlkamelAutofillService { *; }
+-keep class com.alkamel.networkvault.autofill.VaultAutofillService { *; }
 
 # Keep AndroidX Security Crypto Tink primitives
 -keep class com.google.crypto.tink.** { *; }

@@ -24,9 +24,9 @@ import com.alkamel.networkvault.security.BiometricHelper
 import com.alkamel.networkvault.ui.screens.AddEditDeviceScreen
 import com.alkamel.networkvault.ui.screens.CsvImportScreen
 import com.alkamel.networkvault.ui.screens.DeviceDetailSheet
+import com.alkamel.networkvault.ui.screens.HomeScreen
 import com.alkamel.networkvault.ui.screens.LockScreen
 import com.alkamel.networkvault.ui.screens.SettingsScreen
-import com.alkamel.networkvault.ui.screens.VaultHomeScreen
 import com.alkamel.networkvault.ui.theme.AlkamelNetworkVaultTheme
 import com.alkamel.networkvault.ui.viewmodel.VaultViewModel
 import java.text.SimpleDateFormat
@@ -157,14 +157,16 @@ private fun AlkamelVaultRoot(
     Box(modifier = Modifier.fillMaxSize()) {
         when (val route = currentRoute) {
             VaultRoute.Home -> {
-                VaultHomeScreen(
+                HomeScreen(
                     devices = filteredDevices,
                     totalDeviceCount = allDevices.size,
                     searchQuery = searchQuery,
                     selectedFilter = selectedFilter,
+                    isDarkMode = isDarkMode,
                     isLockEnabled = isLockEnabled,
                     onSearchQueryChange = viewModel::updateSearchQuery,
                     onFilterSelected = viewModel::selectFilter,
+                    onToggleDarkMode = { viewModel.setDarkMode(!isDarkMode) },
                     onDeviceClick = { item -> selectedDeviceId = item.device.id },
                     onToggleFavorite = viewModel::toggleFavorite,
                     onAddDeviceClick = { currentRoute = VaultRoute.AddEdit(null) },

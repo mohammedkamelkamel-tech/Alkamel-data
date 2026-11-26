@@ -26,6 +26,7 @@ interface DeviceDetailDrawerProps {
   onToggleFavorite: () => void;
   onCopy: (text: string, label: string) => void;
   onAddCredential: (cred: Omit<CredentialItem, 'id'>) => void;
+  onUpdateCredential: (cred: CredentialItem) => void;
   onDeleteCredential: (credId: string) => void;
 }
 
@@ -37,6 +38,7 @@ export const DeviceDetailDrawer: React.FC<DeviceDetailDrawerProps> = ({
   onToggleFavorite,
   onCopy,
   onAddCredential,
+  onUpdateCredential,
   onDeleteCredential,
 }) => {
   const [visibleIds, setVisibleIds] = useState<Record<string, boolean>>({});
@@ -44,6 +46,7 @@ export const DeviceDetailDrawer: React.FC<DeviceDetailDrawerProps> = ({
   const [confirmDeleteCredId, setConfirmDeleteCredId] = useState<string | null>(
     null
   );
+  const [editingCred, setEditingCred] = useState<CredentialItem | null>(null);
   const [showAddCred, setShowAddCred] = useState(false);
   const [newLabel, setNewLabel] = useState('');
   const [newUsername, setNewUsername] = useState('');
@@ -254,6 +257,83 @@ export const DeviceDetailDrawer: React.FC<DeviceDetailDrawerProps> = ({
               {device.credentials.map((cred) => {
                 const isVisible = Boolean(visibleIds[cred.id]);
                 const isConfirmingDelete = confirmDeleteCredId === cred.id;
+                const isEditing = editingCred?.id === cred.id;
+
+                if (isEditing && editingCred) {
+                  return (
+                    <form
+                      key={cred.id}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!editingCred.username.trim() && !editingCred.password) return;
+                        onUpdateCredential({
+                          ...editingCred,
+                          label: editingCred.label.trim() || 'حساب دخول',
+                          username: editingCred.username.trim(),
+                        });
+                        setEditingCred(null);
+                      }}
+                      className="space-y-2.5 rounded-xl border border-sky-500/40 bg-slate-50 p-4 dark:bg-[#0B111A]"
+                    >
+                      <div className="text-xs font-semibold text-sky-500">
+                        تعديل الحساب
+                      </div>
+                      <input
+                        type="text"
+                        value={editingCred.label}
+                        onChange={(e) =>
+                          setEditingCred({ ...editingCred, label: e.target.value })
+                        }
+                        placeholder="وصف الحساب"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-[#121A26] dark:text-slate-100"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={editingCred.username}
+                          onChange={(e) =>
+                            setEditingCred({
+                              ...editingCred,
+                              username: e.target.value,
+                            })
+                          }
+                          placeholder="Username"
+                          className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-[#121A26] dark:text-slate-100"
+                        />
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={editingCred.password}
+                          onChange={(e) =>
+                            setEditingCred({
+                              ...editingCred,
+                              password: e.target.value,
+                            })
+                          }
+                          placeholder="Password"
+                          className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-[#121A26] dark:text-slate-100"
+                        />
+                      </div>
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingCred(null)}
+                          className="rounded-lg px-3 py-1.5 text-xs text-slate-500"
+                        >
+                          إلغاء
+                        </button>
+                        <button
+                          type="submit"
+                          className="rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-600"
+                        >
+                          حفظ التعديل
+                        </button>
+                      </div>
+                    </form>
+                  );
+                }
+
                 return (
                   <div
                     key={cred.id}
@@ -264,14 +344,24 @@ export const DeviceDetailDrawer: React.FC<DeviceDetailDrawerProps> = ({
                         {cred.label || 'حساب دخول'}
                       </span>
                       {!isConfirmingDelete ? (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteCredId(cred.id)}
-                          className="text-slate-400 hover:text-rose-500"
-                          title="حذف الحساب"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setEditingCred(cred)}
+                            className="text-slate-400 hover:text-sky-500"
+                            title="تعديل الحساب"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteCredId(cred.id)}
+                            className="text-slate-400 hover:text-rose-500"
+                            title="حذف الحساب"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       ) : (
                         <div className="flex items-center gap-2 text-xs">
                           <button
